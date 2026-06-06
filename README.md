@@ -4,43 +4,37 @@ A simple loading bar theme for plymouth.
 
 ## Install
 
-Installing Plymouth themes from source is quite a convoluted process so strap in. First download this repository and build the theme:
+First download the source:
 
 ```bash
-git clone https://github.com/nibarproject/nibar-plymouth-theme.git
+git clone https://github.com/richeenektar/nibar-plymouth-theme.git
 cd nibar-plymouth-theme
+```
+
+To copy the theme to your plymouth themes folder run
+
+```bash
 sudo make install
 ```
 
-Then you need to apply the theme within Plymouth. For Debian/Ubuntu based distros run:
-
-```bash
-sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/nibar/nibar.plymouth 100
-sudo update-alternatives --set default.plymouth /usr/share/plymouth/themes/nibar/nibar.plymouth
-sudo update-initramfs -u
-```
+You still need to apply the theme. Please refer to a guide for your install.
 
 ## Uninstall
 
-Uninstalling a Plymouth theme is similarly convoluted. To delete the theme files run
+To uninstall the theme run
 
 ```bash
 sudo make uninstall
 ```
 
-Then you need to reapply the original theme. On Debian/Ubuntu based distros run:
-
-```bash
-sudo update-alternatives --remove default.plymouth /usr/share/plymouth/themes/nibar/nibar.plymouth
-sudo update-initramfs -u
-```
+You may still need to update your theme settings. Please refer to a guide for your install.
 
 ## Testing
 
-If you want to check your theme has been applied properly without rebooting, install `plymouth-x11` and then run
+If you want to check your theme has been applied properly without rebooting run the following
 
 ```bash
-sudo plymouthd; sudo plymouth --show-splash; for ((i=0; i<5; i++)); do sleep 1; sudo plymouth --update=test$i; done; sudo plymouth --quit
+sudo make preview
 ```
 
-which will display the Plymouth splash screen for 5 seconds before automatically quitting.
+This will display the Plymouth splash screen, ask for a password and quit
