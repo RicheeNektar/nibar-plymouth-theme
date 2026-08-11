@@ -1,24 +1,29 @@
 Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
 
-frame = 0;
+step = 0;
 opacity = 0.0;
 bullets = null;
 message = null;
 
-for (i = 0; i < 221; i++)
-{
-  images[i] = Image("frames/frame" + (i+1) + ".png");
-}
-
 center.x = Window.GetX() + Window.GetWidth() / 2;
 center.y = Window.GetY() + Window.GetHeight() / 2;
 
-progress_sprite = Sprite(images[0]);
-progress_sprite.SetOpacity(0);
-progress_sprite.SetPosition(
-  center.x - images[0].GetWidth() / 2,
-  center.y - images[0].GetHeight() / 2
+background = Image("background.png");
+background_sprite = Sprite(background);
+background_sprite.SetOpacity(0);
+background_sprite.SetPosition(
+  center.x - background.GetWidth() / 2,
+  center.y - background.GetHeight() / 2
+);
+
+bar = Image("bar.png");
+bar_sprite = Sprite(bar);
+bar_sprite.SetOpacity(0);
+bar_sprite.SetPosition(
+    background_sprite.GetX(),
+    background_sprite.GetY(),
+    5
 );
 
 logo_image = Image("logo.png");
@@ -26,24 +31,18 @@ logo_sprite = Sprite(logo_image);
 logo_sprite.SetOpacity(0);
 logo_sprite.SetPosition(
   center.x - logo_image.GetWidth() / 2,
-  progress_sprite.GetY() - logo_image.GetHeight()
+  background_sprite.GetY() - logo_image.GetHeight() - 8
 );
 
 bullet_image = Image("bullet.png");
 
 message_sprite = Sprite(Image.Text(""));
-message_sprite.SetOpacity(0);
-message_sprite.SetPosition(center.x, center.y + images[0].GetHeight() / 2);
-
 
 fun update_message(msg)
 {
   message = Image.Text(msg, 1, 1, 1);
 
-  message_sprite.SetPosition(
-    center.x - message.GetWidth() / 2,
-    message_sprite.GetY()
-  );
+  message_sprite.SetX(center.x - message.GetWidth() / 2);
   message_sprite.SetImage(message);
   message_sprite.SetOpacity(1);
 }
@@ -55,9 +54,12 @@ fun animate_callback()
     opacity += 0.01;
     logo_sprite.SetOpacity(opacity);
     progress_sprite.SetOpacity(opacity);
+    background_sprite.SetOpacity(opacity);
+    bar_sprite.SetOpacity(opacity);
   }
 
-  progress_sprite.SetImage(images[(frame++) % 221]);
+  step += 15;
+  bar_sprite.SetX(background_sprite.GetX() + Math.Sin(step) * background_sprite.GetWidth());
 }
 
 fun quit_callback()
@@ -66,6 +68,8 @@ fun quit_callback()
   logo_sprite.SetOpacity(opacity);
   progress_sprite.SetOpacity(opacity);
   message_sprite.SetOpacity(opacity);
+  background_sprite.SetOpacity(opacity);
+  bar_sprite.SetOpacity(opacity);
 }
 
 fun display_normal_callback()
