@@ -1,101 +1,124 @@
 Window.SetBackgroundTopColor(0, 0, 0);
 Window.SetBackgroundBottomColor(0, 0, 0);
 
-step = 0;
+step = 0.0;
 opacity = 0.0;
+progress = 0.0;
 bullets = null;
-message = null;
+status = "normal";
 
-center.x = Window.GetX() + Window.GetWidth() / 2;
-center.y = Window.GetY() + Window.GetHeight() / 2;
+center.x = Window.GetWidth() / 2;
+center.y = Window.GetHeight() / 2;
 
 background = Image("background.png");
 background_sprite = Sprite(background);
 background_sprite.SetOpacity(0);
 background_sprite.SetPosition(
-  center.x - background.GetWidth() / 2,
-  center.y - background.GetHeight() / 2
+    background_sprite_x = center.x - background.GetWidth() / 2,
+    background_sprite_y = center.y - background.GetHeight() / 2
 );
 
 bar = Image("bar.png");
 bar_sprite = Sprite(bar);
 bar_sprite.SetOpacity(0);
 bar_sprite.SetPosition(
-    background_sprite.GetX(),
-    background_sprite.GetY(),
-    5
+    background_sprite_x,
+    background_sprite_y
 );
 
-logo_image = Image("logo.png");
-logo_sprite = Sprite(logo_image);
+logo = Image("logo.png");
+logo_sprite = Sprite(logo);
 logo_sprite.SetOpacity(0);
 logo_sprite.SetPosition(
-  center.x - logo_image.GetWidth() / 2,
-  background_sprite.GetY() - logo_image.GetHeight() - 8
+    center.x - logo.GetWidth() / 2,
+    background_sprite_y - logo.GetHeight()
 );
 
 bullet_image = Image("bullet.png");
 
-message_sprite = Sprite(Image.Text(""));
+message = Image.Text("INIT", 1, 1, 1);
+message_sprite = Sprite(message);
+message_sprite.SetOpacity(0);
+message_sprite.SetY(message_sprite_y = background_sprite_y + background.GetHeight() + 16);
+message_sprite.SetZ(1000);
 
-fun update_message(msg)
+fun update_message(text)
 {
-  message = Image.Text(msg, 1, 1, 1);
+    message = Image.Text(text, 1, 1, 1);
+    message_sprite.SetImage(message);
+    message_sprite.SetX(center.x - message.GetWidth() / 2);
+}
 
-  message_sprite.SetX(center.x - message.GetWidth() / 2);
-  message_sprite.SetImage(message);
-  message_sprite.SetOpacity(1);
+fun update_status(new)
+{
+    status = new;
+    update_message(status);
+}
+
+fun update_progress(time, prog)
+{
+    progress = prog;
 }
 
 fun animate_callback()
 {
-  if (opacity < 1)
-  {
-    opacity += 0.01;
-    logo_sprite.SetOpacity(opacity);
-    progress_sprite.SetOpacity(opacity);
-    background_sprite.SetOpacity(opacity);
-    bar_sprite.SetOpacity(opacity);
-  }
+    if (opacity < 1)
+    {
+        opacity += 0.01;
+        logo_sprite.SetOpacity(opacity);
+        progress_sprite.SetOpacity(opacity);
+        background_sprite.SetOpacity(opacity);
+        bar_sprite.SetOpacity(opacity);
+        message_sprite.SetOpacity(opacity);
+    }
 
-  step += 15;
-  bar_sprite.SetX(background_sprite.GetX() + Math.Sin(step) * background_sprite.GetWidth());
+    if (status == "normal" || status == "boot" || progress < 1)
+    {
+        step += 0.025;
+        bar_sprite.SetX(background_sprite_x + (Math.Sin(step) + 1) / 2 * (background.GetWidth() - bar.GetWidth()));
+    }
+    else
+    {
+        bar_sprite.SetX(background_sprite_x + progress * (background.GetWidth() - bar.GetWidth()));
+    }
 }
 
 fun quit_callback()
 {
-  opacity = 0;
-  logo_sprite.SetOpacity(opacity);
-  progress_sprite.SetOpacity(opacity);
-  message_sprite.SetOpacity(opacity);
-  background_sprite.SetOpacity(opacity);
-  bar_sprite.SetOpacity(opacity);
+    opacity = 0;
+    logo_sprite.SetOpacity(opacity);
+    progress_sprite.SetOpacity(opacity);
+    background_sprite.SetOpacity(opacity);
+    bar_sprite.SetOpacity(opacity);
+    message_sprite.SetOpacity(opacity);
 }
 
 fun display_normal_callback()
 {
-  bullets = null;
-  update_message("");
+    bullets = null;
+    update_message("");
 }
 
 fun display_password_callback(prompt, len)
 {
-  x = center.x - (bullet_image.GetWidth() * len) / 2;
-  y = center.y + images[0].GetHeight() + message_sprite.GetImage().GetHeight();
+    x = center.x - (bullet_image.GetWidth() * len) / 2;
+    y = message_sprite_y + message.GetHeight() + 16;
 
-  bullets = null;
+    bullets = null;
 
-  for (i = 0; i < len; i++)
-  {
-    bullets[i] = Sprite(bullet_image);
-    bullets[i].SetPosition(x + i * bullet_image.GetWidth(), y);
-    bullets[i].SetOpacity(1);
-  }
+    for (i = 0; i < len; i++)
+    {
+        bullets[i] = Sprite(bullet_image);
+        bullets[i].SetPosition(x + i * bullet_image.GetWidth(), y);
+    }
 
-  update_message(prompt);
+    update_message(prompt);
 }
 
 Plymouth.SetRefreshFunction(animate_callback);
 Plymouth.SetQuitFunction(quit_callback);
 Plymouth.SetDisplayNormalFunction(display_normal_callback);
 Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetMessageFunction(update_message);
+Plymouth.SetUpdateStatusFunction(update_status);
+Plymouth.SetBootProgressFunction(update_progress);

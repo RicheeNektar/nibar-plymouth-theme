@@ -14,7 +14,11 @@ uninstall:
 reinstall: uninstall install
 
 preview:
-	plymouthd
+	plymouthd --debug --mode=boot
 	plymouth show-splash
-	plymouth ask-for-password --prompt="Enter something:"
+	sleep 1
+	plymouth ask-for-password --prompt="Enter something:" > /dev/null
+	sleep 1
+	plymouth display-message --text="Test"
+	sleep 1
 	plymouth quit
